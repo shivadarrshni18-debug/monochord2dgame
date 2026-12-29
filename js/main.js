@@ -11,6 +11,7 @@ import { Level1 } from "./level1.js";
 import { Level2 } from "./level2.js";
 import { Level3 } from "./level3.js";
 import { Tutorial } from "./tutorial.js";
+import { ProgressionManager } from "./progression.js";
 import { validateRatio } from "./ratios.js";
 import { bindUI } from "./ui.js";
 
@@ -28,6 +29,7 @@ const level1 = new Level1();
 const level2 = new Level2();
 const level3 = new Level3();
 const tutorial = new Tutorial();
+const progression = new ProgressionManager();
 let activeLevel = level1;
 
 let width = 0;
@@ -93,15 +95,18 @@ const engine = new GameEngine({
       const hazardDt = activeLevel === level3 ? dt * 1.45 : dt;
       umbra.update(hazardDt, nodeManager.nodes, width, height, () => {
         collisions.stability = Math.max(0, collisions.stability - 8);
+        progression.applyPenalty(25);
       });
       penumbra.update(hazardDt, nodeManager.nodes, width, height, () => {
         collisions.stability = Math.max(0, collisions.stability - 4);
+        progression.applyPenalty(10);
       });
       if (activeLevel === level2) {
         level2.update(dt, penumbra.inZone);
       } else if (activeLevel === level3) {
         level3.update(dt, umbra.inDanger || penumbra.inZone);
       }
+      progression.update(dt, collisions.stability, activeLevel);
     }
   },
   onRender() {
@@ -115,6 +120,7 @@ const engine = new GameEngine({
     if (engine.is(GameState.PLAYING) || engine.is(GameState.VICTORY)) {
       activeLevel.draw(ctx, width);
       tutorial.draw(ctx, width, height, monochord);
+      progression.draw(ctx, width, height, collisions.stability);
       updateHUD();
     }
   },
