@@ -4,6 +4,7 @@ import { Monochord } from "./monochord.js";
 import { AudioEngine } from "./audio.js";
 import { Controls } from "./controls.js";
 import { NodeManager } from "./nodes.js";
+import { CollisionSystem } from "./collisions.js";
 import { validateRatio } from "./ratios.js";
 import { bindUI } from "./ui.js";
 
@@ -14,6 +15,7 @@ const eclipse = new Eclipse();
 const monochord = new Monochord();
 const audio = new AudioEngine();
 const nodeManager = new NodeManager();
+const collisions = new CollisionSystem();
 
 let width = 0;
 let height = 0;
@@ -68,12 +70,14 @@ const engine = new GameEngine({
     if (eng.is(GameState.PLAYING) || eng.is(GameState.VICTORY)) {
       controls.update(dt);
       monochord.update(dt);
+      collisions.update(dt, nodeManager.nodes, width, height);
     }
   },
   onRender() {
     ctx.clearRect(0, 0, width, height);
     eclipse.draw(ctx, width, height);
     monochord.draw(ctx, width, height);
+    collisions.draw(ctx, width);
     nodeManager.draw(ctx, width, height);
   },
   onStateChange(next) {
