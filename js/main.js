@@ -4,6 +4,7 @@ import { Monochord } from "./monochord.js";
 import { AudioEngine } from "./audio.js";
 import { Controls } from "./controls.js";
 import { NodeManager } from "./nodes.js";
+import { validateRatio } from "./ratios.js";
 import { bindUI } from "./ui.js";
 
 const canvas = document.getElementById("scene");
@@ -38,6 +39,16 @@ function applyRatio(ratio) {
   if (ratioValue) ratioValue.textContent = formatted;
   if (telemetryRatio) telemetryRatio.textContent = formatted;
   if (telemetryFreq) telemetryFreq.textContent = `${Math.round(monochord.getFrequency())} Hz`;
+
+  const statusEl = document.getElementById("ratio-status");
+  if (statusEl) {
+    const result = validateRatio(monochord.ratio);
+    statusEl.classList.toggle("valid", result.valid);
+    statusEl.classList.toggle("invalid", !result.valid);
+    statusEl.textContent = result.valid
+      ? `${result.matchedLabel} OK`
+      : `Near ${result.nearestLabel}`;
+  }
 }
 
 const controls = new Controls(canvas, {
