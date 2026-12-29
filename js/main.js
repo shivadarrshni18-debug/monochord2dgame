@@ -9,6 +9,7 @@ import { UmbraSystem } from "./umbra.js";
 import { PenumbraSystem } from "./penumbra.js";
 import { Level1 } from "./level1.js";
 import { Level2 } from "./level2.js";
+import { Level3 } from "./level3.js";
 import { validateRatio } from "./ratios.js";
 import { bindUI } from "./ui.js";
 
@@ -24,6 +25,7 @@ const umbra = new UmbraSystem();
 const penumbra = new PenumbraSystem();
 const level1 = new Level1();
 const level2 = new Level2();
+const level3 = new Level3();
 let activeLevel = level1;
 
 let width = 0;
@@ -63,6 +65,7 @@ function applyRatio(ratio) {
 
   level1.onRatioChange(monochord.ratio);
   level2.onRatioChange(monochord.ratio);
+  level3.onRatioChange(monochord.ratio);
 }
 
 const controls = new Controls(canvas, {
@@ -83,14 +86,17 @@ const engine = new GameEngine({
       controls.update(dt);
       monochord.update(dt);
       collisions.update(dt, nodeManager.nodes, width, height);
-      umbra.update(dt, nodeManager.nodes, width, height, () => {
+      const hazardDt = activeLevel === level3 ? dt * 1.45 : dt;
+      umbra.update(hazardDt, nodeManager.nodes, width, height, () => {
         collisions.stability = Math.max(0, collisions.stability - 8);
       });
-      penumbra.update(dt, nodeManager.nodes, width, height, () => {
+      penumbra.update(hazardDt, nodeManager.nodes, width, height, () => {
         collisions.stability = Math.max(0, collisions.stability - 4);
       });
       if (activeLevel === level2) {
         level2.update(dt, penumbra.inZone);
+      } else if (activeLevel === level3) {
+        level3.update(dt, umbra.inDanger || penumbra.inZone);
       }
     }
   },
