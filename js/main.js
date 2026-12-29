@@ -115,6 +115,7 @@ const engine = new GameEngine({
     if (engine.is(GameState.PLAYING) || engine.is(GameState.VICTORY)) {
       activeLevel.draw(ctx, width);
       tutorial.draw(ctx, width, height, monochord);
+      updateHUD();
     }
   },
   onStateChange(next) {
@@ -162,6 +163,56 @@ bindUI({
     engine.setState(GameState.MENU);
   },
 });
+
+const hudLevel = document.getElementById("hud-level");
+const hudProgressBar = document.getElementById("hud-progress-bar");
+const hudProgressText = document.getElementById("hud-progress-text");
+const hudEclipseStatus = document.getElementById("hud-eclipse-status");
+const hudPauseBtn = document.getElementById("hud-pause-btn");
+const hudHelpBtn = document.getElementById("hud-help-btn");
+
+function updateHUD() {
+  if (hudLevel) hudLevel.textContent = `LVL ${activeLevel.id}`;
+  const objectives = activeLevel.getObjectives();
+  const done = objectives.filter((o) => o.done).length;
+  const pct = objectives.length ? Math.round((done / objectives.length) * 100) : 0;
+  if (hudProgressBar) hudProgressBar.style.width = `${pct}%`;
+  if (hudProgressText) hudProgressText.textContent = `${done}/${objectives.length}`;
+
+  if (hudEclipseStatus) {
+    hudEclipseStatus.classList.remove("hud-chip-safe", "hud-chip-warn", "hud-chip-danger");
+    if (umbra.inDanger) {
+      hudEclipseStatus.textContent = "ECLIPSE: UMBRA";
+      hudEclipseStatus.classList.add("hud-chip-danger");
+    } else if (penumbra.inZone) {
+      hudEclipseStatus.textContent = "ECLIPSE: PENUMBRA";
+      hudEclipseStatus.classList.add("hud-chip-warn");
+    } else {
+      hudEclipseStatus.textContent = "ECLIPSE: CLEAR";
+      hudEclipseStatus.classList.add("hud-chip-safe");
+    }
+  }
+}
+
+if (hudPauseBtn) {
+  hudPauseBtn.addEventListener("click", () => {
+    const next = engine.togglePause();
+    const paused = next === GameState.PAUSED;
+    hudPauseBtn.textContent = paused ? "Play" : "Pause";
+    hudPauseBtn.setAttribute("aria-pressed", String(paused));
+  });
+}
+
+if (hudHelpBtn) {
+  hudHelpBtn.addEventListener("click", () => {
+    const backdrop = document.getElementById("modal-backdrop");
+    const guidelines = document.getElementById("modal-guidelines");
+    if (backdrop && guidelines) {
+      backdrop.classList.remove("hidden");
+      guidelines.classList.remove("hidden");
+    }
+  });
+}
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" || e.key.toLowerCase() === "p") {
