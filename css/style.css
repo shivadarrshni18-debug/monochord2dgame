@@ -22,24 +22,31 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: radial-gradient(circle at 50% 42%, var(--bg-navy) 0%, #050714 55%, var(--bg-black) 100%);
   color: var(--white);
   font-family: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #app {
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
 }
 
 #scene {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .vignette {
@@ -658,6 +665,25 @@ body.no-glow .ambient-glow {
   color: var(--electric-blue);
 }
 
+/* Responsive breakpoints: Tablet, Android & Landscape */
+@media (max-width: 900px) {
+  .hud-top {
+    top: max(20px, env(safe-area-inset-top));
+    width: min(88vw, 520px);
+  }
+
+  .hud-back {
+    top: max(18px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+  }
+
+  .hud-telemetry {
+    top: max(18px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    padding: 8px 12px;
+  }
+}
+
 @media (max-width: 720px) {
   .hud-telemetry {
     display: none;
@@ -668,14 +694,56 @@ body.no-glow .ambient-glow {
     grid-template-columns: 1fr;
   }
 
+  .hud-top {
+    top: max(62px, calc(env(safe-area-inset-top) + 46px));
+  }
+
   .hud-controls {
+    bottom: max(18px, env(safe-area-inset-bottom));
     width: calc(100vw - 24px);
+    max-width: 440px;
     justify-content: space-between;
     gap: 10px;
     padding: 10px 14px;
   }
 
+  .hud-controls button {
+    padding: 10px 14px;
+    min-height: 44px;
+  }
+
   .control input[type="range"] {
     width: 96px;
+    min-height: 28px;
+  }
+}
+
+@media (max-width: 420px) {
+  .menu-panel {
+    padding: 26px 20px;
+  }
+
+  .control-label {
+    display: none;
+  }
+
+  .control input[type="range"] {
+    width: 84px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-top {
+    top: max(10px, env(safe-area-inset-top));
+  }
+
+  .hud-top .eyebrow,
+  .hud-top .subtitle {
+    display: none;
+  }
+
+  .hud-controls {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    padding: 8px 16px;
   }
 }

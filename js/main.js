@@ -15,9 +15,10 @@ let height = 0;
 let lastTime = 0;
 
 function resize() {
-  const dpr = window.devicePixelRatio || 1;
-  width = window.innerWidth;
-  height = window.innerHeight;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = Math.max(1, Math.floor(rect.width || window.innerWidth));
+  height = Math.max(1, Math.floor(rect.height || window.innerHeight));
   canvas.width = Math.floor(width * dpr);
   canvas.height = Math.floor(height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -58,6 +59,13 @@ bindUI({
 });
 
 window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", resize);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", resize);
+}
+if ("ResizeObserver" in window) {
+  new ResizeObserver(resize).observe(canvas);
+}
 resize();
 lastTime = performance.now();
 requestAnimationFrame(frame);
