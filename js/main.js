@@ -96,10 +96,12 @@ const engine = new GameEngine({
       umbra.update(hazardDt, nodeManager.nodes, width, height, () => {
         collisions.stability = Math.max(0, collisions.stability - 8);
         progression.applyPenalty(25);
+        audio.playCollision();
       });
       penumbra.update(hazardDt, nodeManager.nodes, width, height, () => {
         collisions.stability = Math.max(0, collisions.stability - 4);
         progression.applyPenalty(10);
+        audio.playIncorrect();
       });
       if (activeLevel === level2) {
         level2.update(dt, penumbra.inZone);
@@ -240,6 +242,10 @@ if (window.visualViewport) {
 if ("ResizeObserver" in window) {
   new ResizeObserver(resize).observe(canvas);
 }
+
+document.querySelectorAll("button").forEach((btn) => {
+  btn.addEventListener("click", () => audio.playButton());
+});
 
 resize();
 document.body.dataset.state = engine.getState();
