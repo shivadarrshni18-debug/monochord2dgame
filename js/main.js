@@ -3,6 +3,7 @@ import { Eclipse } from "./eclipse.js";
 import { Monochord } from "./monochord.js";
 import { AudioEngine } from "./audio.js";
 import { Controls } from "./controls.js";
+import { NodeManager } from "./nodes.js";
 import { bindUI } from "./ui.js";
 
 const canvas = document.getElementById("scene");
@@ -11,6 +12,7 @@ const ctx = canvas.getContext("2d");
 const eclipse = new Eclipse();
 const monochord = new Monochord();
 const audio = new AudioEngine();
+const nodeManager = new NodeManager();
 
 let width = 0;
 let height = 0;
@@ -51,6 +53,7 @@ const controls = new Controls(canvas, {
 const engine = new GameEngine({
   onUpdate(dt, eng) {
     eclipse.update(dt);
+    nodeManager.update(dt);
     if (eng.is(GameState.PLAYING) || eng.is(GameState.VICTORY)) {
       controls.update(dt);
       monochord.update(dt);
@@ -60,11 +63,27 @@ const engine = new GameEngine({
     ctx.clearRect(0, 0, width, height);
     eclipse.draw(ctx, width, height);
     monochord.draw(ctx, width, height);
+    nodeManager.draw(ctx, width, height);
   },
   onStateChange(next) {
     document.body.dataset.state = next;
   },
 });
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (!engine.is(GameState.PLAYING)) return;
+  const rect = canvas.getBoundingClientRect();
+  nodeManager.selectAt(e.clientX - rect.left, e.clientY - rect.top, width, height);
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!engine.is(GameState.PLAYING)) return;
+  const rect = canvas.getBoundingClientRect();
+  nodeManager.dragTo(e.clientX - rect.left, e.clientY - rect.top, width, height);
+});
+
+window.addEventListener("pointerup", () => nodeManager.releaseDrag());
+window.addEventListener("pointercancel", () => nodeManager.releaseDrag());
 
 bindUI({
   onPluck() {
