@@ -6,6 +6,7 @@ import { Controls } from "./controls.js";
 import { NodeManager } from "./nodes.js";
 import { CollisionSystem } from "./collisions.js";
 import { UmbraSystem } from "./umbra.js";
+import { PenumbraSystem } from "./penumbra.js";
 import { validateRatio } from "./ratios.js";
 import { bindUI } from "./ui.js";
 
@@ -18,6 +19,7 @@ const audio = new AudioEngine();
 const nodeManager = new NodeManager();
 const collisions = new CollisionSystem();
 const umbra = new UmbraSystem();
+const penumbra = new PenumbraSystem();
 
 let width = 0;
 let height = 0;
@@ -76,11 +78,15 @@ const engine = new GameEngine({
       umbra.update(dt, nodeManager.nodes, width, height, () => {
         collisions.stability = Math.max(0, collisions.stability - 8);
       });
+      penumbra.update(dt, nodeManager.nodes, width, height, () => {
+        collisions.stability = Math.max(0, collisions.stability - 4);
+      });
     }
   },
   onRender() {
     ctx.clearRect(0, 0, width, height);
     eclipse.draw(ctx, width, height);
+    penumbra.draw(ctx, width, height);
     monochord.draw(ctx, width, height);
     umbra.draw(ctx, width, height);
     collisions.draw(ctx, width);
