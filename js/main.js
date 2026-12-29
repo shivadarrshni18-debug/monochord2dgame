@@ -2,6 +2,7 @@ import { GameEngine, GameState } from "./engine.js";
 import { Eclipse } from "./eclipse.js";
 import { Monochord } from "./monochord.js";
 import { AudioEngine } from "./audio.js";
+import { Controls } from "./controls.js";
 import { bindUI } from "./ui.js";
 
 const canvas = document.getElementById("scene");
@@ -24,10 +25,34 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+function applyRatio(ratio) {
+  monochord.setRatio(ratio);
+  const formatted = monochord.ratio.toFixed(2);
+  const slider = document.getElementById("ratio-slider");
+  const ratioValue = document.getElementById("ratio-value");
+  const telemetryRatio = document.getElementById("telemetry-ratio");
+  const telemetryFreq = document.getElementById("telemetry-freq");
+  if (slider) slider.value = formatted;
+  if (ratioValue) ratioValue.textContent = formatted;
+  if (telemetryRatio) telemetryRatio.textContent = formatted;
+  if (telemetryFreq) telemetryFreq.textContent = `${Math.round(monochord.getFrequency())} Hz`;
+}
+
+const controls = new Controls(canvas, {
+  isActive: () => engine.is(GameState.PLAYING),
+  getRatio: () => monochord.ratio,
+  onRatioChange: applyRatio,
+  onPluck: (strength) => {
+    monochord.pluck(strength);
+    audio.pluck(monochord.getFrequency());
+  },
+});
+
 const engine = new GameEngine({
   onUpdate(dt, eng) {
     eclipse.update(dt);
     if (eng.is(GameState.PLAYING) || eng.is(GameState.VICTORY)) {
+      controls.update(dt);
       monochord.update(dt);
     }
   },
