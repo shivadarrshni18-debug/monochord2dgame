@@ -7,6 +7,7 @@ import { NodeManager } from "./nodes.js";
 import { CollisionSystem } from "./collisions.js";
 import { UmbraSystem } from "./umbra.js";
 import { PenumbraSystem } from "./penumbra.js";
+import { Level1 } from "./level1.js";
 import { validateRatio } from "./ratios.js";
 import { bindUI } from "./ui.js";
 
@@ -20,6 +21,7 @@ const nodeManager = new NodeManager();
 const collisions = new CollisionSystem();
 const umbra = new UmbraSystem();
 const penumbra = new PenumbraSystem();
+const level1 = new Level1();
 
 let width = 0;
 let height = 0;
@@ -55,6 +57,8 @@ function applyRatio(ratio) {
       ? `${result.matchedLabel} OK`
       : `Near ${result.nearestLabel}`;
   }
+
+  level1.onRatioChange(monochord.ratio);
 }
 
 const controls = new Controls(canvas, {
@@ -91,6 +95,9 @@ const engine = new GameEngine({
     umbra.draw(ctx, width, height);
     collisions.draw(ctx, width);
     nodeManager.draw(ctx, width, height);
+    if (engine.is(GameState.PLAYING) || engine.is(GameState.VICTORY)) {
+      level1.draw(ctx, width);
+    }
   },
   onStateChange(next) {
     document.body.dataset.state = next;
@@ -117,6 +124,7 @@ bindUI({
     if (!engine.is(GameState.PLAYING)) return;
     monochord.pluck();
     audio.pluck(monochord.getFrequency());
+    level1.onPluck();
   },
   onRatioChange(ratio) {
     monochord.setRatio(ratio);
