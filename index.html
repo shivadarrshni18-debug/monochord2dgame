@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eclipse Monochord</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <header class="hud hud-top">
+      <h1>Eclipse Monochord</h1>
+      <p class="subtitle">HTML5 Canvas &bull; Vanilla JS &bull; Web Audio</p>
+    </header>
+
+    <section class="hud hud-controls" aria-label="Monochord controls">
+      <button id="pluck-btn" type="button">Pluck</button>
+      <label class="control">
+        <span>Ratio</span>
+        <input id="ratio-slider" type="range" min="0.25" max="1" step="0.01" value="0.5" />
+        <output id="ratio-value">1/2</output>
+      </label>
+      <button id="mute-btn" type="button" aria-pressed="false">Sound: On</button>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
