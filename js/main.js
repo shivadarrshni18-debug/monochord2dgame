@@ -49,6 +49,12 @@ bindUI({
   onToggleMute() {
     return audio.toggleMute();
   },
+  onSetMuted(muted) {
+    audio.muted = muted;
+  },
+  onEnterGame() {
+    monochord.pluck(16);
+  },
 });
 
 window.addEventListener("resize", resize);

@@ -17,8 +17,109 @@
     <canvas id="scene"></canvas>
 
     <div class="vignette" aria-hidden="true"></div>
+    <div class="ambient-glow" aria-hidden="true"></div>
 
-    <header class="hud hud-top">
+    <!-- Main Menu Overlay -->
+    <main id="main-menu" class="menu-overlay" aria-label="Main Menu">
+      <div class="menu-panel">
+        <div class="eyebrow menu-stagger">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Celestial Acoustic Array</span>
+        </div>
+        <h1 class="menu-title menu-stagger">Eclipse Monochord</h1>
+        <p class="menu-tagline menu-stagger">
+          Tune the cosmic string. Align the harmonics. Witness the eclipse.
+        </p>
+
+        <nav class="menu-actions" aria-label="Menu navigation">
+          <button id="menu-play-btn" class="menu-btn menu-btn-primary menu-stagger" type="button">
+            <span class="btn-icon" aria-hidden="true">&#9654;</span>
+            <span>Play</span>
+          </button>
+          <button id="menu-levels-btn" class="menu-btn menu-stagger" type="button">
+            <span class="btn-icon" aria-hidden="true">&#9678;</span>
+            <span>Level Selection</span>
+          </button>
+          <button id="menu-guidelines-btn" class="menu-btn menu-stagger" type="button">
+            <span class="btn-icon" aria-hidden="true">&#9432;</span>
+            <span>Guidelines</span>
+          </button>
+          <button id="menu-settings-btn" class="menu-btn menu-stagger" type="button">
+            <span class="btn-icon" aria-hidden="true">&#9881;</span>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+      <section id="modal-levels" class="modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+        <div class="modal-header">
+          <h2 id="levels-title">Level Selection</h2>
+          <button class="modal-close" type="button" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="level-grid">
+          <button class="level-card" type="button" data-level="1" data-ratio="0.50">
+            <span class="level-num">01</span>
+            <strong>Octave Dawn</strong>
+            <span class="level-meta">Ratio 0.50 &bull; 440 Hz</span>
+          </button>
+          <button class="level-card" type="button" data-level="2" data-ratio="0.67">
+            <span class="level-num">02</span>
+            <strong>Fifth Meridian</strong>
+            <span class="level-meta">Ratio 0.67 &bull; 328 Hz</span>
+          </button>
+          <button class="level-card" type="button" data-level="3" data-ratio="0.75">
+            <span class="level-num">03</span>
+            <strong>Fourth Corona</strong>
+            <span class="level-meta">Ratio 0.75 &bull; 293 Hz</span>
+          </button>
+          <button class="level-card" type="button" data-level="4" data-ratio="0.33">
+            <span class="level-num">04</span>
+            <strong>Zenith Harmonic</strong>
+            <span class="level-meta">Ratio 0.33 &bull; 667 Hz</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="modal-guidelines" class="modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="guidelines-title">
+        <div class="modal-header">
+          <h2 id="guidelines-title">Guidelines</h2>
+          <button class="modal-close" type="button" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <ul class="guidelines-list">
+          <li><strong>Adjust the Bridge:</strong> Drag the Ratio slider to shorten or lengthen the active string segment.</li>
+          <li><strong>Pluck the String:</strong> Press <em>Pluck</em> to hear the resonant tone and see the harmonic wave.</li>
+          <li><strong>Read Telemetry:</strong> Monitor the live Ratio and Pitch (Hz) display in the top-right corner.</li>
+          <li><strong>Explore Levels:</strong> Use Level Selection to jump straight to classic harmonic intervals.</li>
+        </ul>
+      </section>
+
+      <section id="modal-settings" class="modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-header">
+          <h2 id="settings-title">Settings</h2>
+          <button class="modal-close" type="button" data-close-modal aria-label="Close">&times;</button>
+        </div>
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Audio Output</span>
+            <input id="setting-sound" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Ambient Glow Effects</span>
+            <input id="setting-glow" type="checkbox" checked />
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <!-- In-Game HUD -->
+    <button id="back-menu-btn" class="hud hud-back hidden" type="button" data-view="game">
+      &larr; Menu
+    </button>
+
+    <header class="hud hud-top hidden" data-view="game">
       <div class="eyebrow">
         <span class="status-dot" aria-hidden="true"></span>
         <span>Celestial Acoustic Array</span>
@@ -27,7 +128,7 @@
       <p class="subtitle">Observatory Edition &bull; Harmonic Resonance Console</p>
     </header>
 
-    <aside class="hud hud-telemetry" aria-label="Observatory telemetry">
+    <aside class="hud hud-telemetry hidden" aria-label="Observatory telemetry" data-view="game">
       <div class="telemetry-item">
         <span class="telemetry-label">Ratio</span>
         <span class="telemetry-val" id="telemetry-ratio">0.50</span>
@@ -39,7 +140,7 @@
       </div>
     </aside>
 
-    <section class="hud hud-controls" aria-label="Monochord controls">
+    <section class="hud hud-controls hidden" aria-label="Monochord controls" data-view="game">
       <button id="pluck-btn" class="btn-primary" type="button">
         <span>Pluck</span>
       </button>
