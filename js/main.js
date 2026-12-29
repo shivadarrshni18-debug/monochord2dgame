@@ -174,7 +174,13 @@ bindUI({
   onSetMuted(muted) {
     audio.muted = muted;
   },
-  onEnterGame() {
+  onEnterGame(levelId) {
+    if (levelId === 2) activeLevel = level2;
+    else if (levelId === 3) activeLevel = level3;
+    else activeLevel = level1;
+    activeLevel.reset();
+    collisions.reset();
+    progression.resetRun();
     engine.setState(GameState.PLAYING);
     monochord.pluck(16);
   },
@@ -239,6 +245,9 @@ window.addEventListener("keydown", (e) => {
       engine.togglePause();
     }
   } else if (e.key.toLowerCase() === "r" && engine.is(GameState.PLAYING)) {
+    activeLevel.reset();
+    collisions.reset();
+    progression.resetRun();
     tutorial.replay();
   } else if (e.key.toLowerCase() === "k" && engine.is(GameState.PLAYING)) {
     tutorial.skip();

@@ -67,7 +67,7 @@ export function bindUI({
     }
   };
 
-  const enterGame = (ratio) => {
+  const enterGame = (ratio, levelId) => {
     closeModals();
     if (mainMenu) mainMenu.classList.add("hidden");
     gameViews.forEach((el) => el.classList.remove("hidden"));
@@ -76,7 +76,7 @@ export function bindUI({
       updateReadouts(ratio);
       onRatioChange(ratio);
     }
-    if (onEnterGame) onEnterGame();
+    if (onEnterGame) onEnterGame(levelId);
   };
 
   const returnToMenu = () => {
@@ -105,7 +105,8 @@ export function bindUI({
   document.querySelectorAll("[data-level]").forEach((card) => {
     card.addEventListener("click", () => {
       const ratio = Number(card.dataset.ratio);
-      enterGame(Number.isFinite(ratio) ? ratio : 0.5);
+      const levelId = Number(card.dataset.level) || 1;
+      enterGame(Number.isFinite(ratio) ? ratio : 0.5, levelId);
     });
   });
 
