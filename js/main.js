@@ -1,3 +1,4 @@
+import { GameEngine, GameState } from "./engine.js";
 import { Eclipse } from "./eclipse.js";
 import { Monochord } from "./monochord.js";
 import { AudioEngine } from "./audio.js";
@@ -12,7 +13,6 @@ const audio = new AudioEngine();
 
 let width = 0;
 let height = 0;
-let lastTime = 0;
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -24,23 +24,26 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function frame(now) {
-  const dt = Math.min((now - lastTime) / 1000, 0.05);
-  lastTime = now;
-
-  ctx.clearRect(0, 0, width, height);
-
-  eclipse.update(dt);
-  eclipse.draw(ctx, width, height);
-
-  monochord.update(dt);
-  monochord.draw(ctx, width, height);
-
-  requestAnimationFrame(frame);
-}
+const engine = new GameEngine({
+  onUpdate(dt, eng) {
+    eclipse.update(dt);
+    if (eng.is(GameState.PLAYING) || eng.is(GameState.VICTORY)) {
+      monochord.update(dt);
+    }
+  },
+  onRender() {
+    ctx.clearRect(0, 0, width, height);
+    eclipse.draw(ctx, width, height);
+    monochord.draw(ctx, width, height);
+  },
+  onStateChange(next) {
+    document.body.dataset.state = next;
+  },
+});
 
 bindUI({
   onPluck() {
+    if (!engine.is(GameState.PLAYING)) return;
     monochord.pluck();
     audio.pluck(monochord.getFrequency());
   },
@@ -54,8 +57,20 @@ bindUI({
     audio.muted = muted;
   },
   onEnterGame() {
+    engine.setState(GameState.PLAYING);
     monochord.pluck(16);
   },
+  onReturnToMenu() {
+    engine.setState(GameState.MENU);
+  },
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" || e.key.toLowerCase() === "p") {
+    if (engine.is(GameState.PLAYING) || engine.is(GameState.PAUSED)) {
+      engine.togglePause();
+    }
+  }
 });
 
 window.addEventListener("resize", resize);
@@ -66,6 +81,7 @@ if (window.visualViewport) {
 if ("ResizeObserver" in window) {
   new ResizeObserver(resize).observe(canvas);
 }
+
 resize();
-lastTime = performance.now();
-requestAnimationFrame(frame);
+document.body.dataset.state = engine.getState();
+engine.start();

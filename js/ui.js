@@ -1,7 +1,14 @@
 /**
  * Wires DOM controls, main menu navigation, and modals to application callbacks.
  */
-export function bindUI({ onPluck, onRatioChange, onToggleMute, onSetMuted, onEnterGame }) {
+export function bindUI({
+  onPluck,
+  onRatioChange,
+  onToggleMute,
+  onSetMuted,
+  onEnterGame,
+  onReturnToMenu,
+}) {
   const mainMenu = document.getElementById("main-menu");
   const gameViews = document.querySelectorAll('[data-view="game"]');
   const backMenuBtn = document.getElementById("back-menu-btn");
@@ -76,6 +83,7 @@ export function bindUI({ onPluck, onRatioChange, onToggleMute, onSetMuted, onEnt
     closeModals();
     gameViews.forEach((el) => el.classList.add("hidden"));
     if (mainMenu) mainMenu.classList.remove("hidden");
+    if (onReturnToMenu) onReturnToMenu();
   };
 
   if (playBtn) playBtn.addEventListener("click", () => enterGame());
