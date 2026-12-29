@@ -782,6 +782,34 @@ body.no-glow .ambient-glow {
   color: var(--electric-blue);
 }
 
+body[data-state="playing"] {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+@media (pointer: coarse) {
+  .hud-btn,
+  .hud-controls button,
+  .menu-btn,
+  .level-card {
+    min-height: 44px;
+  }
+
+  .control input[type="range"] {
+    height: 8px;
+  }
+
+  .control input[type="range"]::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .control input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
 /* Responsive breakpoints: Tablet, Android & Landscape */
 @media (max-width: 900px) {
   .hud-top {

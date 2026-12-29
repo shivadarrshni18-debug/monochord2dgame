@@ -143,6 +143,16 @@ canvas.addEventListener("pointermove", (e) => {
   nodeManager.dragTo(e.clientX - rect.left, e.clientY - rect.top, width, height);
 });
 
+canvas.addEventListener(
+  "touchmove",
+  (e) => {
+    if (engine.is(GameState.PLAYING)) {
+      e.preventDefault();
+    }
+  },
+  { passive: false }
+);
+
 window.addEventListener("pointerup", () => nodeManager.releaseDrag());
 window.addEventListener("pointercancel", () => nodeManager.releaseDrag());
 
