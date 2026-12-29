@@ -1,32 +1,24 @@
+import { loadSave, saveData } from "./storage.js";
+
 /**
  * Progression manager: scoring, timer, collision penalties, level completion,
  * level unlocking (persisted in localStorage), game over, final victory, and replay.
  */
-const STORAGE_KEY = "eclipse_monochord_unlocked";
-
 export class ProgressionManager {
   constructor() {
+    const saved = loadSave();
     this.score = 0;
+    this.bestScore = saved.bestScore;
     this.timer = 0;
-    this.unlockedLevel = this.#loadUnlocked();
+    this.unlockedLevel = saved.unlockedLevel;
     this.outcome = null; // null | "level_complete" | "game_over" | "victory"
   }
 
-  #loadUnlocked() {
-    try {
-      const saved = Number(localStorage.getItem(STORAGE_KEY));
-      return saved >= 1 && saved <= 3 ? saved : 1;
-    } catch {
-      return 1;
-    }
-  }
-
-  #saveUnlocked() {
-    try {
-      localStorage.setItem(STORAGE_KEY, String(this.unlockedLevel));
-    } catch {
-      // ignore storage errors
-    }
+  #save() {
+    saveData({
+      unlockedLevel: this.unlockedLevel,
+      bestScore: this.bestScore,
+    });
   }
 
   isUnlocked(levelId) {
@@ -58,9 +50,12 @@ export class ProgressionManager {
       this.outcome = "level_complete";
       if (levelId + 1 > this.unlockedLevel) {
         this.unlockedLevel = levelId + 1;
-        this.#saveUnlocked();
       }
     }
+    if (this.score > this.bestScore) {
+      this.bestScore = this.score;
+    }
+    this.#save();
   }
 
   triggerGameOver() {

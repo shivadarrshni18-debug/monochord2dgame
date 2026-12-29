@@ -12,6 +12,7 @@ import { Level2 } from "./level2.js";
 import { Level3 } from "./level3.js";
 import { Tutorial } from "./tutorial.js";
 import { ProgressionManager } from "./progression.js";
+import { loadSave, saveData } from "./storage.js";
 import { validateRatio } from "./ratios.js";
 import { bindUI } from "./ui.js";
 
@@ -251,6 +252,21 @@ if (window.visualViewport) {
 }
 if ("ResizeObserver" in window) {
   new ResizeObserver(resize).observe(canvas);
+}
+
+// Restore saved settings from localStorage
+const savedPrefs = loadSave();
+audio.muted = savedPrefs.muted;
+document.body.classList.toggle("no-glow", !savedPrefs.glow);
+const settingSoundEl = document.getElementById("setting-sound");
+const settingGlowEl = document.getElementById("setting-glow");
+if (settingSoundEl) {
+  settingSoundEl.checked = !savedPrefs.muted;
+  settingSoundEl.addEventListener("change", () => saveData({ muted: !settingSoundEl.checked }));
+}
+if (settingGlowEl) {
+  settingGlowEl.checked = savedPrefs.glow;
+  settingGlowEl.addEventListener("change", () => saveData({ glow: settingGlowEl.checked }));
 }
 
 document.querySelectorAll("button").forEach((btn) => {
